@@ -49,3 +49,13 @@ in `backend/src/main/java/com/smartstock/dashboard/DashboardDtos.java` and
 `backend/src/main/java/com/smartstock/finance/ProfitCalculator.java`.
 `DashboardController` and `DashboardService` have not been implemented yet,
 so the endpoint is not available until that backend work is complete.
+
+## Procurement forecasts
+
+The Procurement page displays priority-ranked recommendations, stockout
+estimates, market prices, and observed/forecast series. Its store-scoped
+recommendation and product-detail API routes are assumptions; no matching
+backend controller exists yet. The AI service currently exposes a separate
+`POST /v1/procurement/stockout` calculation endpoint, which the UI does not
+call directly. A backend integration layer must provide the documented
+store-scoped responses before these pages can load live recommendations.

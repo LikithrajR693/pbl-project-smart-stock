@@ -6,6 +6,7 @@ import ProductsPage from "./pages/ProductsPage";
 import BillingPage from "./pages/BillingPage";
 import PurchasesPage from "./pages/PurchasesPage";
 import DashboardPage from "./pages/DashboardPage";
+import ProcurementPage from "./pages/procurement/ProcurementPage";
 
 const placeholderPages = [
   { path: "alerts", title: "Alerts" },
@@ -13,7 +14,6 @@ const placeholderPages = [
   { path: "analytics", title: "Analytics" },
   { path: "ai-predictions", title: "AI Predictions" },
   { path: "market-intelligence", title: "Market Intelligence" },
-  { path: "procurement", title: "Procurement Recommendations" },
   { path: "settings", title: "Settings" },
 ] as const;
 
@@ -59,6 +59,7 @@ export default function App() {
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="billing" element={<BillingPage />} />
           <Route path="purchases" element={<PurchasesPage />} />
+          <Route path="procurement" element={<ProcurementPage />} />
           {placeholderPages.map(({ path, title }) => (
             <Route key={path} path={path} element={<PlaceholderPage title={title} />} />
           ))}

@@ -185,3 +185,13 @@
 - API requests use the shared frontend client. The endpoint remains unavailable until `DashboardService` and
   `DashboardController` are implemented (see Prompt 13).
 - Frontend build and lint have not been run in this environment because Node.js/npm are unavailable.
+
+## Prompt 26 - procurement and forecast UI
+- Added a priority-filterable procurement list and product detail view with stockout facts, price trends, explanation,
+  and observed/forecast series charts.
+- API requests use the shared frontend client and the configured store/currency context. Response normalization
+  supports the AI service's snake_case stockout fields as well as the documented UI response aliases.
+- The UI's store-scoped recommendations/detail endpoints remain assumptions; the current AI service only exposes
+  `POST /v1/procurement/stockout`. A backend integration controller is still needed to supply UI recommendations
+  and detail series.
+- Frontend build and lint have not been run in this environment because Node.js/npm are unavailable.
