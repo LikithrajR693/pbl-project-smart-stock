@@ -27,3 +27,6 @@ ai-service/__pycache__/
 
 # Logs
 *.log
+
+# TypeScript build cache
+*.tsbuildinfo

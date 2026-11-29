@@ -20,7 +20,10 @@ import tools.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * Price trend for one commodity, calculated by the AI service from the market prices
@@ -119,7 +122,37 @@ public class MarketTrendController {
                     "No recorded market prices for this commodity in the last " + HISTORY_DAYS + " days");
         }
 
-        TrendRequest body = new TrendRequest(commodityName, blankToNull(market), blankToNull(unit),
+        // The AI service never mixes markets or units. Say which choices exist instead of failing vaguely.
+        String marketFilter = blankToNull(market);
+        String unitFilter = blankToNull(unit);
+        if (marketFilter == null) {
+            Set<String> markets = new TreeSet<>();
+            for (PriceObservation row : observations) {
+                if (unitFilter == null || unitFilter.equalsIgnoreCase(row.unit())) {
+                    markets.add(row.market());
+                }
+            }
+            if (markets.size() > 1) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Prices for " + commodityName + " exist for several markets. Choose one market: "
+                                + describe(markets));
+            }
+        }
+        if (unitFilter == null) {
+            Set<String> units = new TreeSet<>();
+            for (PriceObservation row : observations) {
+                if (marketFilter == null || marketFilter.equalsIgnoreCase(row.market())) {
+                    units.add(row.unit());
+                }
+            }
+            if (units.size() > 1) {
+                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                        "Prices for " + commodityName + " are recorded in several units. Choose one unit: "
+                                + describe(units));
+            }
+        }
+
+        TrendRequest body = new TrendRequest(commodityName, marketFilter, unitFilter,
                 today, horizonDays, observations);
         try {
             JsonNode response = restClient.post()
@@ -142,6 +175,13 @@ public class MarketTrendController {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "Price trend service could not produce a result", error);
         }
+    }
+
+    /** At most ten names, so a long list cannot flood an error message. */
+    private static String describe(Set<String> names) {
+        List<String> shown = new ArrayList<>(names).subList(0, Math.min(names.size(), 10));
+        String text = String.join(", ", shown);
+        return names.size() > shown.size() ? text + " and " + (names.size() - shown.size()) + " more" : text;
     }
 
     private static String blankToNull(String value) {

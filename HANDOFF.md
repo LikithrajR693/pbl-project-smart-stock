@@ -20,6 +20,24 @@ Work that existed only in prompt snapshot folders (`c17`-`c21`) or loose at the 
   javac; the Spring classes were NOT compiled (no Maven dependencies offline).
 - `market-data-sources.md` moved to `documentation/`.
 
+### Deep audit (2026-11-29, second pass)
+Checked: every frontend API path and DTO field against the Spring controllers/records; every table and column used
+in Java SQL against migrations 001-007 (script-checked, no mismatches); the Java-to-AI payload shapes against the
+FastAPI schemas; security configuration; tracked files.
+- Verified matching: billing, purchasing, suppliers, procurement, dashboard, finance, settings, auth paths; the
+  `Idempotency-Key` header; forecast and price-trend payloads (Java output validates against the Pydantic schemas).
+- FIXED: anonymous requests got 403 from Spring Security, but the frontend treats 401 as "not signed in"
+  (`initializeSession` swallows only 401, so a first-time visitor saw "Could not reach the backend"). The filter
+  chain now returns 401 for unauthenticated requests; signed-in users lacking a role still get 403.
+- FIXED: the trend endpoint now tells the user which markets/units exist when a commodity has several, instead of a
+  vague failure (the AI service refuses to mix markets or units).
+- FIXED: 45 build artifacts (`__pycache__`, `*.pyc`, `tsbuildinfo`) were tracked; removed from git and ignored.
+- ADDED: `CsvPriceParserTest` (7 tests). All 10 Java tests (3 classes) pass when run with minimal JUnit/Jakarta
+  stand-ins and plain javac; real `mvn test` is still unverified.
+- Known, not changed: `InvoiceItem.costOfGoodsSold` is not in the frontend `Invoice` type (cashiers must not see
+  it, so this is correct); the `c*` snapshot folders and zips are still in the repo as history and can be deleted
+  once you no longer need them.
+
 ### Still to do
 - Java-to-AI wiring: DONE for price trends only: `GET /api/stores/{id}/market-prices/trends?commodity=&market=&unit=&horizonDays=`
   (`MarketTrendController`, OWNER/MANAGER; sends the store's own + public rows to `/api/v1/pricing/trends`; written to

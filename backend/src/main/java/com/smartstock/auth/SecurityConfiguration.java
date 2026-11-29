@@ -1,6 +1,8 @@
 package com.smartstock.auth;
 
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -47,6 +49,11 @@ public class SecurityConfiguration {
                         .requestMatchers("/actuator/health", "/api/auth/csrf", "/api/auth/register", "/api/auth/login")
                         .permitAll()
                         .anyRequest().authenticated())
+                // Without this, Spring answers an anonymous request with 403. The frontend relies on
+                // 401 meaning "not signed in" (GET /api/auth/me on first load, and expired sessions).
+                // Signed-in users who lack permission still get 403 from the default access-denied handler.
+                .exceptionHandling(errors -> errors
+                        .authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .formLogin(form -> form.disable())
                 .httpBasic(basic -> basic.disable())
                 .logout(logout -> logout.disable())
