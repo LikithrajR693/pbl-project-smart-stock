@@ -213,3 +213,12 @@
 - Policy C is not implemented in the simulator and is reported as NOT RUN unless the existing CAPI is supplied
   through the documented callable contract.
 - Run instructions and output limitations are documented in `ai-service/README.md`; no real sales data is included.
+
+## Prompt 29 - repository documentation generator
+- Added `scripts/generate_docs.py` to generate API, environment-variable, SQL ER, architecture, feature inventory,
+  test report, and `README.generated.md` from the current project files. Existing `README.md` is never overwritten.
+- The scanner prunes ignored build/dependency folders and numbered prompt snapshot folders to prevent historical
+  copies from being counted as current application sources.
+- Generated docs are under `docs/`. Route/schema extraction and detected code presence are inventories only; they
+  are not runtime verification. Run with `python scripts/generate_docs.py --run-tests` to record available test
+  command results in `docs/TESTING_REPORT.md`.
