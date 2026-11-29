@@ -5,9 +5,9 @@ import InventoryPage from "./pages/InventoryPage";
 import ProductsPage from "./pages/ProductsPage";
 import BillingPage from "./pages/BillingPage";
 import PurchasesPage from "./pages/PurchasesPage";
+import DashboardPage from "./pages/DashboardPage";
 
 const placeholderPages = [
-  { path: "dashboard", title: "Dashboard" },
   { path: "alerts", title: "Alerts" },
   { path: "suppliers", title: "Suppliers" },
   { path: "analytics", title: "Analytics" },
@@ -54,6 +54,7 @@ export default function App() {
       <Routes>
         <Route element={<AppLayout user={null} />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardPage />} />
           <Route path="products" element={<ProductsPage />} />
           <Route path="inventory" element={<InventoryPage />} />
           <Route path="billing" element={<BillingPage />} />

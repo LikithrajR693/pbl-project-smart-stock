@@ -39,3 +39,13 @@ purchase-order, and receipt routes are assumed because the corresponding
 backend controllers do not exist yet. Confirm these paths against the
 controllers before connecting to a deployed backend. Purchase-order draft
 creation, editing/cancellation, and invoice cancellation are not supported.
+
+## Dashboard
+
+The Dashboard page shows active product count, role-visible sales/profit and
+inventory figures, stock alerts, and product rankings for a selectable
+7/30/90-day window. Its API normalizer follows the dashboard response records
+in `backend/src/main/java/com/smartstock/dashboard/DashboardDtos.java` and
+`backend/src/main/java/com/smartstock/finance/ProfitCalculator.java`.
+`DashboardController` and `DashboardService` have not been implemented yet,
+so the endpoint is not available until that backend work is complete.

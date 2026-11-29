@@ -177,3 +177,11 @@
 - The endpoint paths are assumptions: `BillingController`, `SupplierController`, and `PurchaseController` are not
   implemented yet. See `c24/APPLY.md` and `frontend/README.md` for behavior and contract limitations.
 - Frontend build and lint have not been run in this environment because Node.js/npm are unavailable.
+
+## Prompt 25 - dashboard UI
+- Added the Dashboard page with a 7/30/90-day selector, key figures, stock alerts, product tables, and charts.
+- Dashboard API normalization matches the available `DashboardDtos` and `ProfitCalculator.ProductProfit` records,
+  including role-masked sections, alert lists, discounts, currency, and profit after write-offs.
+- API requests use the shared frontend client. The endpoint remains unavailable until `DashboardService` and
+  `DashboardController` are implemented (see Prompt 13).
+- Frontend build and lint have not been run in this environment because Node.js/npm are unavailable.
