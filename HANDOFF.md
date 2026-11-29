@@ -21,8 +21,10 @@ Work that existed only in prompt snapshot folders (`c17`-`c21`) or loose at the 
 - `market-data-sources.md` moved to `documentation/`.
 
 ### Still to do
-- Java-to-AI wiring: the backend does not yet call `/procurement/recommendations`, `/alerts`, `/pricing/trends` or
-  `/analytics/seasonality`; `ProcurementService` still uses the trailing-30-day baseline.
+- Java-to-AI wiring: DONE for price trends only: `GET /api/stores/{id}/market-prices/trends?commodity=&market=&unit=&horizonDays=`
+  (`MarketTrendController`, OWNER/MANAGER; sends the store's own + public rows to `/api/v1/pricing/trends`; written to
+  mirror `ForecastController`, syntax-checked only, not compiled). STILL TO DO: `/procurement/recommendations`,
+  `/alerts` and `/analytics/seasonality`; `ProcurementService` still uses the trailing-30-day baseline.
 - Notifications: table exists (007) but there is no repository/controller/service and no UI.
 - Market-prices and seasonal-event configuration UI.
 - Staff invitation and role management.

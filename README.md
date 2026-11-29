@@ -63,8 +63,9 @@ data; nothing is stored in the AI service):
 | `POST /v1/procurement/stockout` | Stockout-date estimates |
 
 The Java API exposes market prices at `/api/stores/{storeId}/market-prices`
-(CSV import and manual entry for owners/managers, search for every role). The Java
-API does not yet call the recommendation, alert, trend or seasonality endpoints,
+(CSV import and manual entry for owners/managers, search for every role, and a
+`/trends` endpoint for owners/managers backed by the AI trend analysis). The Java
+API does not yet call the recommendation, alert or seasonality endpoints,
 and there is no notifications controller or UI yet; see `HANDOFF.md`.
 
 The frontend includes stock alerts, supplier management and price history,
