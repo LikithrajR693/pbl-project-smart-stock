@@ -1,0 +1,29 @@
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Backend (Maven)
+backend/target/
+*.class
+
+# AI service (Python)
+ai-service/.venv/
+ai-service/__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+
+# Logs
+*.log

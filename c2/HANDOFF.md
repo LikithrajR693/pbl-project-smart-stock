@@ -1,0 +1,164 @@
+# SmartStock 2.0 Handoff
+
+## Completed
+- Prompt 3 (batch 1): root structure, .gitignore, README, backend skeleton (Spring Boot 4.1.2, Java 21, Maven).
+- Prompt 5: database/001_init_schema.sql (users, stores, store_users, product_categories, suppliers, products).
+  Applied and tested on MySQL 8.0.46: constraints verified (see test list in chat).
+- Prompt 6: database/002_inventory_transactions.sql (purchase_orders, purchase_order_items, purchase_receipts,
+  stock_batches, sales_invoices, sales_invoice_items, sales_returns, stock_movements).
+  Applied after 001 on MySQL 8.0.46; 001 + 002 apply from scratch; 31 constraint/workflow tests run.
+
+- Prompt 7 (batch 1 of 4): backend/pom.xml (security, validation, jdbc, mysql driver), application.properties
+  (datasource from env vars, session cookie settings), auth/StoreRole.java.
+
+- Prompt 8 (batch 1 of 2): product/ProductDtos, ProductRepository, ProductService (add, edit, view, search, deactivate,
+  activate). SQL statements tested against MySQL 8.0.46. Java NOT compiled.
+  Also changed application.properties DB_URL default to add forceConnectionTimeZoneToSession=true (timestamps in UTC).
+
+## Prompt 8 plan
+- Batch 2: product/ProductController (+ HANDOFF/test commands). Endpoints under /api/stores/{storeId}/products:
+  POST (create), GET (search: q, categoryId, supplierId, status=active|inactive|all, sort, dir, page, size),
+  GET /{id}, PUT /{id}, POST /{id}/deactivate, POST /{id}/activate.
+- Roles: OWNER/MANAGER create, edit, deactivate; OWNER/MANAGER/CASHIER view and search.
+  CASHIER responses have purchasePrice = null (cost prices hidden).
+- CONTRACT the controller needs from Prompt 7 batch 4 (StoreAccessService, bean name "storeAccess"):
+    boolean hasAnyRole(long storeId, String... roles)
+    Optional<StoreRole> currentRole(long storeId)
+  Prompt 8 endpoints will NOT work until Prompt 7 batches 2-4 exist (without SecurityConfig, Spring Security locks everything).
+
+- Prompt 8 (batch 1 of 2): product/ProductDtos, ProductRepository, ProductService (CRUD, search, deactivate, cost masking).
+  Also changed the default JDBC URL to add forceConnectionTimeZoneToSession=true (timestamps in UTC).
+  STILL TO DO for Prompt 8: ProductController. The product SQL has not been run against MySQL yet.
+- Prompt 9 (batch 1 of 2): inventory/InventoryDtos, InventoryRepository, InventoryService.
+  SQL for FEFO batch order, guarded batch reduce, stock list, movement history and ledger/batch reconciliation
+  was run on MySQL 8.0.46 and behaved as expected. STILL TO DO for Prompt 9: InventoryController.
+
+- Prompt 10 (batch 1 of 2): database/003_billing_config.sql (stores.tax_rate_percent, stores.invoice_sequence),
+  billing/BillingDtos.java, billing/InvoiceCalculator.java (pure Java, no Spring).
+  InvoiceCalculator was compiled with JDK 21 and fuzz-tested (200,000 random invoices) against the DB CHECK rules.
+  The invoice SQL flow (counter, invoice, items, SALE movements, idempotency key) was run on MySQL 8.0.46.
+  STILL TO DO for Prompt 10: BillingRepository, BillingService, BillingController (batch 2).
+
+## Billing design (Prompt 10)
+- Server decides prices (product.selling_price), tax (stores.tax_rate_percent, added on top of discounted subtotal), totals.
+- Bill-level discount is allocated to lines, so SUM(line_total) = subtotal - discount (needed for profit in Prompt 12).
+- Duplicate protection: required Idempotency-Key header -> sales_invoices.idempotency_key (unique per store).
+  A repeat returns the original invoice (duplicate=true) and deducts nothing. Same key + different body is NOT detected.
+- Invoice creation runs in ONE transaction: lock products (ascending id) -> plan batch consumption (earliest expiry first)
+  -> take next invoice number from stores.invoice_sequence -> insert invoice + items -> reduce batches -> SALE movements.
+- Roles: OWNER, MANAGER, CASHIER may bill; cashiers do not see cost_of_goods_sold.
+- Not built: invoice cancellation (SALE_CANCELLATION), per-product tax rates, credit/receivable tracking, price overrides.
+
+## Contracts the unfinished auth module (Prompt 7 batch 4) must provide
+- StoreAccessService bean named "storeAccess": hasAnyRole(long storeId, String... roles), currentRole(storeId),
+  currentUserId(). Controllers use @PreAuthorize("@storeAccess.hasAnyRole(#storeId, 'OWNER','MANAGER')").
+- Planned role rules: products - view: all roles (cashier without purchase price); add/edit/deactivate: OWNER, MANAGER.
+  Inventory - view stock: all roles (cashier without cost); stock changes: OWNER only, except damage/expired
+  write-offs: OWNER or MANAGER; movement history: OWNER, MANAGER.
+- Any code that changes stock must lock the product row first (InventoryRepository.lockProduct) inside its transaction;
+  billing (Prompt 10) must follow this and may reuse the same batch order (earliest expiry first, then oldest).
+
+## Prompt 7 plan (authentication module, 4 batches of max 3 files)
+- Design: server-side session (HttpOnly, SameSite=Lax cookie) + CSRF cookie/header; BCrypt (cost 12);
+  JdbcClient (plain SQL, no JPA); roles per store from store_users; DB checked on every store-scoped request.
+- Register = creates user + store + OWNER membership in one transaction. Staff (MANAGER/CASHIER) are created by an OWNER.
+- Batch 2: AppUserPrincipal, AuthRepository, SecurityConfig
+- Batch 3: AuthDtos, AuthService, AuthController
+- Batch 4: StoreAccessService, ApiExceptionHandler, StoreMemberController
+- Then: build + run locally and test with curl (not possible in the assistant's sandbox: Maven Central is blocked).
+
+## Not yet done
+- Prompt 3 (batch 2): ai-service FastAPI skeleton (requirements.txt, app/main.py).
+- Prompt 4: React + TypeScript + Vite initialization (frontend/ is still an empty placeholder).
+- Prompt 7 batches 2-4, Prompt 8 controller, Prompt 9 controller, Prompt 10 batch 2 (type CONTINUE), then Prompt 11 onward.
+
+## Not verified
+- Backend (Spring Boot) has NOT been compiled or run. The assistant's sandbox cannot download Maven dependencies
+  (repo.maven.apache.org is blocked by the network settings).
+  Run `cd backend && mvn spring-boot:run` and check http://localhost:8080/actuator/health.
+
+## Schema decisions (Prompt 5)
+- Roles (OWNER/MANAGER/CASHIER) live in store_users, per store, not on users.
+- Every business table has store_id. products -> category/supplier use COMPOSITE foreign keys
+  (id, store_id) so a product cannot reference another store's category or supplier.
+- No ON DELETE CASCADE anywhere; rows are deactivated with is_active = 0.
+- products.purchase_price / selling_price are CURRENT prices only; historical cost goes in stock_batches (Prompt 6).
+- Money DECIMAL(12,2), quantities DECIMAL(14,3), IDs BIGINT UNSIGNED.
+
+## Schema decisions (Prompt 6)
+- Current stock = SUM(stock_batches.remaining_quantity); each batch keeps its own unit_cost (profit uses real cost).
+- stock_movements is an append-only ledger (triggers block UPDATE/DELETE). One row per batch touched, signed quantity.
+- Partial deliveries: purchase_receipts is the delivery header; received goods are stock_batches rows linked to the
+  receipt and PO line. Received qty per PO line = SUM(batches.initial_quantity), derived, not stored.
+- sales_invoices.idempotency_key (unique per store) is the duplicate-submit guard for Prompt 10.
+- sales_invoice_items snapshot name, SKU, price and cost_of_goods_sold.
+- NOT enforced by the database (backend must do it, in one transaction): batch.remaining_quantity must be updated
+  together with each stock_movements row; invoice header totals must equal the sum of lines; total returned quantity
+  must not exceed quantity sold; PO status transitions; cancelled invoices restore stock via SALE_CANCELLATION rows.
+
+## Apply the schema locally
+  mysql -u <user> -p < database/001_init_schema.sql
+  mysql -u <user> -p < database/002_inventory_transactions.sql
+
+## Environment notes
+- Run database/001, 002, 003 in order.
+- Required locally: JDK 21, Maven 3.9+, Node 20+, Python 3.11+, MySQL 8.0.16+ (CHECK constraints need it).
+
+## Prompt 11 - supplier and purchase management (batch 1 of 3)
+- Done: database/004_suppliers_purchasing.sql, purchasing/PurchasingDtos.java, purchasing/SupplierRepository.java.
+  Migration 004 applied after 001-003 on MySQL 8.0.46; supplier-price queries, PO flow, partial receipts
+  (received qty derived from stock_batches), idempotency keys and store isolation were tested in SQL. Java NOT compiled.
+- 004 adds: stores.purchase_order_sequence / receipt_sequence, idempotency_key on purchase_orders and purchase_receipts,
+  and the append-only supplier_prices table (triggers block UPDATE/DELETE; current price = newest row with
+  effective_date <= today).
+- Batch 2: SupplierService, SupplierController, PurchaseRepository.  Batch 3: PurchaseService, PurchaseController.
+- Planned rules: create PO never changes stock; stock increases only in a goods receipt (one new PURCHASE batch +
+  PURCHASE_RECEIPT movement per delivered line); over-receipt (more than ordered) is rejected; PO status becomes
+  PARTIALLY_RECEIVED or RECEIVED from the received totals; receiving locks the PO row, then product rows in ascending id.
+- Planned roles: OWNER manages suppliers/prices/POs; OWNER and MANAGER receive goods and view; CASHIER no access.
+- Not planned for this prompt: editing a draft PO (cancel and recreate), receipts without a PO, supplier payments,
+  automatic update of products.purchase_price from receipts.
+- Run database/004 after 003.
+
+## Prompt 12 - profit and loss (batch 1 of 2)
+- Done: database/005_operating_expenses.sql, finance/ProfitCalculator.java (pure Java), finance/FinanceDtos.java.
+  005 applied after 001-004 on MySQL 8.0.46. ProfitCalculator compiled with JDK 21 and tested against the
+  numbers MySQL returned for a realistic dataset, plus 100,000 random cases for the accounting identities.
+  Other Java NOT compiled.
+- Batch 2 (still to do): FinanceRepository (the SQL below), FinanceService, FinanceController.
+- Definitions: net revenue = sales (after discounts, ex-tax, confirmed invoices, by invoice date) - returns (by return date,
+  ex-tax, proportional to the invoice line). COGS = sum of sales_invoice_items.cost_of_goods_sold (cost frozen at sale time)
+  minus the cost of returned goods that were restocked. Gross profit = net revenue - COGS.
+  Net profit = gross profit - stock write-offs (DAMAGE and EXPIRED movements at their batch cost; stock-count
+  ADJUSTMENT_OUT is NOT included) - active operating expenses. Tax collected is a memo item, never revenue.
+- Per product: sales and returns and write-offs are merged; result PROFIT/LOSS/BREAK_EVEN is after write-offs.
+- Report dates are the shop's local dates: batch 2 must convert [from, to] using stores.timezone to UTC bounds
+  (invoice_date >= fromUtc AND < toUtcExclusive); do not use CONVERT_TZ (needs MySQL time zone tables).
+- Operating expenses: append-only; void with reason (triggers block edits and deletes). Voided entries are ignored.
+- Planned roles: OWNER only for reports and expenses (profit data is sensitive).
+- Queries to reuse (tested): sales per product from sales_invoice_items JOIN sales_invoices (status CONFIRMED);
+  returns per product from sales_returns JOIN sales_invoice_items (ROUND(line_total*qty_returned/quantity,2); cost reversed
+  only when restock=1); write-offs from stock_movements; memo from sales_invoices; expenses grouped by category.
+- Not covered: cancelled-invoice handling beyond excluding them, per-product tax, daily/weekly/monthly trend series
+  (Prompt 13 dashboard will need today's figures; reuse the same service).
+- Run database/005 after 004.
+
+## Prompt 13 - dashboard APIs (batch 1 of 2)
+- Done: dashboard/DashboardDtos.java, dashboard/StockAlertClassifier.java (pure Java), dashboard/DashboardRepository.java.
+  Snapshot/inventory-value/product-count SQL run on MySQL 8.0.46 with a 9-product dataset (old and cancelled
+  invoices and another store's data correctly excluded; inventory value 21,598.00 matched hand calculation).
+  Classifier compiled with JDK 21, tested on the real MySQL rows and 100,000 random cases. Spring code NOT compiled.
+- Batch 2 (still to do): DashboardService, DashboardController.
+- Design: ONE endpoint GET /api/stores/{storeId}/dashboard?days=30&top=5 (days 1-90, top 1-20).
+  The service reuses FinanceService (profitLoss for TODAY, productProfit for the window) so dashboard and profit report
+  always agree. "Today" = the store's local date (stores.timezone). Service must be @Transactional(readOnly=true)
+  so all sections come from one snapshot.
+- Sections: totalProducts (active), inventoryValue (batches at cost), todaySales (net revenue ex-tax, invoice count,
+  discounts, tax), todayProfit (gross profit and margin), stockAlerts (critical/low), bestSelling (units, window),
+  highestProfit (PROFIT products, after write-offs), lossMaking (LOSS products, worst first).
+- Alert rules (facts only, no forecasting): out of stock = CRITICAL if it sold in the window or has a minimum;
+  CRITICAL if qty < avg daily sales x lead time (product lead time, else supplier's, else 1 day);
+  LOW if minimum > 0 and qty <= minimum. Replaced/refined later by the AI priority in Prompt 16.
+- Role masking (done in the service via a flag): OWNER everything; MANAGER no inventoryValue/todayProfit/highestProfit/
+  lossMaking (null); CASHIER only totalProducts and stockAlerts.
+- Controller will use the planned StoreAccessService contract (hasAnyRole, currentRole).

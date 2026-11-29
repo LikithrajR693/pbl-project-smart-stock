@@ -1,0 +1,26 @@
+# SmartStock frontend
+
+## Run
+
+```sh
+npm install
+npm run dev
+```
+
+`npm run build` runs the strict TypeScript check and creates a Vite production
+build. Copy `.env.example` to `.env.local` and set a development store ID if a
+backend is available. The authenticated session should ultimately supply the
+store and role; environment values are only a local development bridge.
+
+## Product and inventory APIs
+
+The Products and Inventory pages share `src/api/stockApi.ts` for API calls,
+normalization, CSRF headers, and error messages. This workspace has inventory
+DTOs and service rules, but no `InventoryController` or `ProductController`.
+Consequently, endpoint paths are assumptions and must be reconciled with the
+controllers before connecting to a deployed backend.
+
+Inventory requests follow the Java DTO field names: `productId`, `quantity`,
+`unitCost`, `countedQuantity`, `type`, and `reason`. Stock updates are
+server-validated and require written reasons where the backend DTO specifies.
+Opening stock and batch detail are available only for new opening activity.
