@@ -1,7 +1,7 @@
 # SmartStock 2.0 Handoff
 
 ## Completed
-- Prompt 3 (batch 1): root structure, .gitignore, README, backend skeleton (Spring Boot 4.1.2, Java 21, Maven).
+- Prompt 3 (batch 1): root structure, .gitignore, README, backend skeleton (Spring Boot 4.1.2, Maven; Java target later updated to 25).
 - Prompt 5: database/001_init_schema.sql (users, stores, store_users, product_categories, suppliers, products).
   Applied and tested on MySQL 8.0.46: constraints verified (see test list in chat).
 - Prompt 6: database/002_inventory_transactions.sql (purchase_orders, purchase_order_items, purchase_receipts,
@@ -68,14 +68,16 @@
 - Then: build + run locally and test with curl (not possible in the assistant's sandbox: Maven Central is blocked).
 
 ## Not yet done
-- Prompt 3 (batch 2): ai-service FastAPI skeleton (requirements.txt, app/main.py).
-- Prompt 4: React + TypeScript + Vite initialization (frontend/ is still an empty placeholder).
-- Prompt 7 batches 2-4, Prompt 8 controller, Prompt 9 controller, Prompt 10 batch 2 (type CONTINUE), then Prompt 11 onward.
+- Complete the remaining backend authentication, product, inventory, billing,
+  supplier, and purchase controller/service work described above.
+- Reconcile the frontend API path assumptions with the backend controllers when
+  they are implemented.
 
 ## Not verified
 - Backend (Spring Boot) has NOT been compiled or run. The assistant's sandbox cannot download Maven dependencies
   (repo.maven.apache.org is blocked by the network settings).
   Run `cd backend && mvn spring-boot:run` and check http://localhost:8080/actuator/health.
+- The frontend production build and lint have not been run in this environment.
 
 ## Schema decisions (Prompt 5)
 - Roles (OWNER/MANAGER/CASHIER) live in store_users, per store, not on users.
@@ -102,7 +104,7 @@
 
 ## Environment notes
 - Run database/001, 002, 003 in order.
-- Required locally: JDK 21, Maven 3.9+, Node 20+, Python 3.11+, MySQL 8.0.16+ (CHECK constraints need it).
+- Required locally: JDK 25, Maven 3.9+, Node 20+, Python 3.11+, MySQL 8.0.16+ (CHECK constraints need it).
 
 ## Prompt 11 - supplier and purchase management (batch 1 of 3)
 - Done: database/004_suppliers_purchasing.sql, purchasing/PurchasingDtos.java, purchasing/SupplierRepository.java.
@@ -164,10 +166,14 @@
 - Controller will use the planned StoreAccessService contract (hasAnyRole, currentRole).
 
 ## Repository publication (2026-11-27)
-- This repository baseline is the latest consolidated extracted project snapshot available in the workspace.
-- The numbered ZIP archives and duplicate snapshots are intentionally not included.
-- The baseline includes migrations 001-005 and the backend source described above. The separate c13/c14 AI-service
-  snapshots have not been integrated into this project folder; its `ai-service/` and `frontend/` directories remain
-  placeholders.
-- No new runtime or integration test was run as part of publishing this baseline. The backend remains uncompiled and
-  unverified as a complete Spring application, as noted above.
+- At initial publication, this repository contained the migrations and partial backend only. Later prompt snapshots,
+  the frontend scaffold, and prompt 24 implementation were added afterward.
+- The backend remains uncompiled and unverified as a complete Spring application, as noted above.
+
+## Prompt 24 - billing and purchases UI
+- Added the React/Vite frontend scaffold and Billing and Purchases pages. The pages support invoice creation,
+  purchase-order creation, order history, and partial goods receipts.
+- Shared API requests accept extra headers so the invoice and purchase workflows can send `Idempotency-Key`.
+- The endpoint paths are assumptions: `BillingController`, `SupplierController`, and `PurchaseController` are not
+  implemented yet. See `c24/APPLY.md` and `frontend/README.md` for behavior and contract limitations.
+- Frontend build and lint have not been run in this environment because Node.js/npm are unavailable.
