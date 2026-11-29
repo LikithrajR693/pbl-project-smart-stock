@@ -1,6 +1,6 @@
 # SmartStock 2.0
 
-AI-powered inventory and procurement decision support for small grocery and retail shops.
+Inventory and procurement decision support for small grocery and retail shops.
 
 ## Structure
 
@@ -42,6 +42,11 @@ package, and the frontend production build succeeds. A live MySQL integration
 run has not been performed in this environment, so configure the database and
 verify login, billing, and receiving flows before using real store data.
 
-The alerts, analytics, AI predictions, market intelligence, and settings
-navigation screens are still placeholders; corresponding APIs and workflows
-have not been implemented.
+The frontend now includes stock alerts backed by dashboard data, supplier
+creation/deactivation backed by the supplier API, and an owner-only finance
+summary with a selectable date range. The AI predictions screen links to the
+rule-based procurement recommendations and explicitly does not claim to use
+machine learning. Market intelligence is informational because no external
+price provider is configured; settings currently shows store context only.
+Supplier price-history UI, store/staff configuration, and editable tax settings
+are not implemented.

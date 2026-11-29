@@ -14,7 +14,14 @@ export type AlertLevel = 'CRITICAL' | 'LOW';
 export interface AlertItem {
   productId: number | null;
   name: string;
+  sku: string;
+  unit: string;
   quantity: number | null;
+  minStockLevel: number | null;
+  avgDailySales: number | null;
+  daysOfStockLeft: number | null;
+  leadTimeDays: number | null;
+  reason: string;
   level: AlertLevel;
 }
 
@@ -33,6 +40,7 @@ export interface Dashboard {
   sales: { revenue: number | null; invoices: number | null; discounts: number | null } | null;
   profit: { gross: number | null; marginPercent: number | null } | null;
   alerts: AlertItem[] | null;
+  alertCounts: { critical: number; low: number } | null;
   bestSelling: ProductRow[] | null;
   highestProfit: ProductRow[] | null;
   lossMaking: ProductRow[] | null;
@@ -89,7 +97,14 @@ function alertRows(v: unknown): AlertItem[] | null {
       out.push({
         productId: num(pick(a, 'productId', 'id')),
         name: str(pick(a, 'name', 'productName')) || 'Unnamed product',
+        sku: str(pick(a, 'sku')),
+        unit: str(pick(a, 'unit')),
         quantity: num(pick(a, 'quantity', 'stock', 'currentStock', 'quantityOnHand')),
+        minStockLevel: num(pick(a, 'minStockLevel', 'minimumStockLevel')),
+        avgDailySales: num(pick(a, 'avgDailySales', 'averageDailySales')),
+        daysOfStockLeft: num(pick(a, 'daysOfStockLeft', 'daysRemaining')),
+        leadTimeDays: num(pick(a, 'leadTimeDays', 'supplierLeadTimeDays')),
+        reason: str(pick(a, 'reason')),
         level,
       });
     }
@@ -106,6 +121,8 @@ export function normalizeDashboard(raw: unknown): Dashboard {
   if (!isObj(raw)) shapeError('response');
   const sales = section(raw.todaySales, 'sales section');
   const profit = section(raw.todayProfit, 'profit section');
+  const stockAlerts = section(raw.stockAlerts, 'stock alert section');
+  const alerts = alertRows(stockAlerts);
   return {
     currency: typeof raw.currency === 'string' && raw.currency.trim() ? raw.currency : null,
     totalProducts: num(raw.totalProducts),
@@ -119,7 +136,11 @@ export function normalizeDashboard(raw: unknown): Dashboard {
       gross: num(pick(profit, 'grossProfit', 'profit', 'gross')),
       marginPercent: num(pick(profit, 'grossMarginPercent', 'marginPercent', 'margin')),
     },
-    alerts: alertRows(raw.stockAlerts),
+    alerts,
+    alertCounts: stockAlerts ? {
+      critical: num(pick(stockAlerts, 'criticalCount')) ?? alerts?.filter((alert) => alert.level === 'CRITICAL').length ?? 0,
+      low: num(pick(stockAlerts, 'lowCount')) ?? alerts?.filter((alert) => alert.level === 'LOW').length ?? 0,
+    } : null,
     bestSelling: productRows(raw.bestSelling, 'best-selling list'),
     highestProfit: productRows(raw.highestProfit, 'profit list'),
     lossMaking: productRows(raw.lossMaking, 'loss-making list'),

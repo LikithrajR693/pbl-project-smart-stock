@@ -10,24 +10,14 @@ import PurchasesPage from "./pages/PurchasesPage";
 import DashboardPage from "./pages/DashboardPage";
 import ProcurementPage from "./pages/procurement/ProcurementPage";
 import LoginPage from "./pages/LoginPage";
-
-const placeholderPages = [
-  { path: "alerts", title: "Alerts" },
-  { path: "suppliers", title: "Suppliers" },
-  { path: "analytics", title: "Analytics" },
-  { path: "ai-predictions", title: "AI Predictions" },
-  { path: "market-intelligence", title: "Market Intelligence" },
-  { path: "settings", title: "Settings" },
-] as const;
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <section className="ss-state" aria-labelledby="page-heading">
-      <strong id="page-heading">{title}</strong>
-      <span>This section is ready for its feature workflow.</span>
-    </section>
-  );
-}
+import {
+  AlertsPage,
+  AiPredictionsPage,
+  AnalyticsPage,
+  MarketIntelligencePage,
+  SettingsPage,
+  SuppliersPage,
+} from "./pages/OperationsPages";
 
 function NotFoundPage() {
   return (
@@ -95,9 +85,12 @@ export default function App() {
           <Route path="billing" element={<BillingPage />} />
           <Route path="purchases" element={<PurchasesPage />} />
           <Route path="procurement" element={<ProcurementPage />} />
-          {placeholderPages.map(({ path, title }) => (
-            <Route key={path} path={path} element={<PlaceholderPage title={title} />} />
-          ))}
+          <Route path="alerts" element={<AlertsPage />} />
+          <Route path="suppliers" element={<SuppliersPage />} />
+          <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="ai-predictions" element={<AiPredictionsPage />} />
+          <Route path="market-intelligence" element={<MarketIntelligencePage />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
