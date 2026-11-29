@@ -28,6 +28,7 @@ export interface StoreContextValue {
   storeId: number | null;
   role?: StoreRole;
   currency?: string; // ISO code, from the stores table; defaults to INR
+  onStoreUpdated?: (store: { name: string; currency: string }) => void;
 }
 export const StoreContext = createContext<StoreContextValue>({ storeId: null });
 export const useStoreContext = () => useContext(StoreContext);

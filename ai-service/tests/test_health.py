@@ -26,6 +26,11 @@ def test_forecast_rejects_unknown_fields():
     assert client.post("/api/v1/forecasting/predict", json=body).status_code == 422
 
 
-def test_forecast_valid_payload_not_implemented():
+def test_forecast_valid_payload_returns_limited_estimate():
     body = {"tenant_id": "t1", "product_id": "p1", "horizon_days": 7, "history": _history()}
-    assert client.post("/api/v1/forecasting/predict", json=body).status_code == 501
+    response = client.post("/api/v1/forecasting/predict", json=body)
+
+    assert response.status_code == 200
+    assert response.json()["status"] == "limited"
+    assert response.json()["selected_model"] == "moving_average"
+    assert response.json()["horizons"][0]["expected_total"] == 35.0

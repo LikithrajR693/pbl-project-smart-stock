@@ -132,6 +132,25 @@
 .ss-ops-alert-main, .ss-ops-alert-facts { display: grid; gap: 4px; }
 .ss-ops-alert-main > span, .ss-ops-alert-main > small, .ss-ops-alert-facts > span { color: var(--ss-muted); font-size: 12px; }
 .ss-ops-alert-facts { text-align: right; align-content: start; }
+.ss-ops-panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ss-ops-panel-head p { margin: -6px 0 0; font-size: 13px; }
+.ss-ops-price-manager { display: grid; gap: 16px; }
+.ss-ops-price-current { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(220px, 2fr) repeat(2, minmax(150px, 1fr)); align-items: end; gap: 16px; }
+.ss-ops-price-current > div:not(.ss-field) { display: grid; gap: 6px; min-height: 40px; }
+.ss-ops-price-form { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; gap: 12px; padding: 16px; background: #fafbfc; border: 1px solid var(--ss-border); border-radius: 8px; }
+.ss-ops-subtitle { margin: 0; font-size: 15px; }
+.ss-ops-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.ss-ops-quote-list { display: grid; gap: 4px; }
+.ss-ops-quote-list > span { font-size: 13px; }
+.ss-ops-quote-list small { color: var(--ss-muted); }
+.ss-ops-market-table { min-width: 860px; }
+.ss-ops-store-meta { padding-bottom: 12px; border-bottom: 1px solid var(--ss-border); }
+.ss-ops-forecast-controls { align-items: flex-end; }
+.ss-ops-forecast-controls .ss-field { flex: 1 1 220px; }
+.ss-ops-selected-product { margin: 0; color: var(--ss-muted); }
+.ss-ops-forecast-results { display: grid; gap: 16px; }
+.ss-ops-validation-table { min-width: 720px; }
+.ss-ops-forecast-table { min-width: 560px; }
 .ss-ops-ledger { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 24px; margin: 0; }
 .ss-ops-ledger dt { color: var(--ss-muted); }
 .ss-ops-ledger dd { margin: 0; font-weight: 600; text-align: right; }
@@ -156,6 +175,7 @@
   .ss-page__head .ss-btn { width: 100%; }
   .ss-toolbar > * { flex: 1 1 100%; }
   .ss-ops-date-range .ss-field { width: 100%; }
+  .ss-ops-forecast-controls > .ss-field { flex-basis: 100%; }
   .ss-dialog__foot .ss-btn { flex: 1; }
   .ss-inventory-form { grid-template-columns: 1fr; }
   .ss-inventory-form__wide { grid-column: auto; }
@@ -164,6 +184,11 @@
   .ss-inventory-form__actions .ss-btn { flex: 1; }
   .ss-ops-alert-list li { flex-direction: column; }
   .ss-ops-alert-facts { text-align: left; }
+  .ss-ops-panel-head { flex-direction: column; }
+  .ss-ops-panel-head .ss-btn { width: 100%; }
+  .ss-ops-price-current, .ss-ops-price-form { grid-template-columns: 1fr; }
+  .ss-ops-price-form > .ss-btn { width: 100%; }
+  .ss-ops-actions { align-items: flex-start; }
   .ss-ops-card { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .ss-table-wrap { transition: none; } }

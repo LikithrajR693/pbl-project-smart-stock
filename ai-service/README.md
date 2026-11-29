@@ -15,7 +15,7 @@
       main.py          app factory
       core/            config, security (X-API-Key), error handling
       api/             health + versioned router (/api/v1)
-      forecasting/     router (stub; logic comes in the next prompt)
+      forecasting/     validated rolling-origin forecast selection and prediction
       pricing/         placeholder
       procurement/     placeholder
       analytics/       placeholder
@@ -36,3 +36,13 @@
   CSV sales are not uncensored demand; assumed costs/lead times and zero-filled gaps are listed in the report.
   Policy C is explicitly omitted unless a real CAPI callable is supplied using `--capi module:function`.
 - pandas is required for the optional CSV loader. No dataset is downloaded or bundled.
+
+## Forecasting API
+
+`POST /api/v1/forecasting/predict` compares eligible moving-average, seasonal-naive,
+ARIMA and random-forest methods using chronological rolling-origin validation, then
+returns the selected method's forecast and approximate empirical error bounds.
+The random-forest method is eligible only with sufficient history. Missing dates
+between observations are treated as zero sales and called out in the response.
+Forecasts are estimates, not guarantees, and require an `X-API-Key` when `API_KEY`
+is configured.

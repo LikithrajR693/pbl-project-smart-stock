@@ -224,13 +224,14 @@ public class SupplierRepository {
                                WHERE sp2.store_id = sp.store_id
                                  AND sp2.supplier_id = sp.supplier_id
                                  AND sp2.product_id = sp.product_id
-                                 AND sp2.effective_date <= UTC_DATE()
+                                 AND sp2.effective_date <= :today
                                ORDER BY sp2.effective_date DESC, sp2.id DESC
                                LIMIT 1)
                          ORDER BY p.name ASC, p.id ASC
                         """)
                 .param("storeId", storeId)
                 .param("supplierId", supplierId)
+                .param("today", storeToday(storeId))
                 .query(SupplierRepository::mapPrice)
                 .list();
     }
@@ -254,13 +255,14 @@ public class SupplierRepository {
         return jdbc.sql("""
                         SELECT unit_price FROM supplier_prices
                         WHERE store_id = :storeId AND supplier_id = :supplierId AND product_id = :productId
-                          AND effective_date <= UTC_DATE()
+                          AND effective_date <= :today
                         ORDER BY effective_date DESC, id DESC
                         LIMIT 1
                         """)
                 .param("storeId", storeId)
                 .param("supplierId", supplierId)
                 .param("productId", productId)
+                .param("today", storeToday(storeId))
                 .query(BigDecimal.class)
                 .optional();
     }

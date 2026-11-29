@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { initializeSession, signOut, type AuthSession } from "./api/authApi";
 import { StoreContext, type StoreContextValue } from "./api/stockApi";
@@ -45,11 +45,20 @@ export default function App() {
   }, []);
 
   const store = session?.stores.find((candidate) => candidate.id === selectedStoreId) ?? null;
+  const onStoreUpdated = useCallback((updated: { name: string; currency: string }) => {
+    setSession((current) => current ? {
+      ...current,
+      stores: current.stores.map((candidate) => candidate.id === selectedStoreId
+        ? { ...candidate, name: updated.name, currency: updated.currency }
+        : candidate),
+    } : current);
+  }, [selectedStoreId]);
   const storeContext = useMemo<StoreContextValue>(() => ({
     storeId: store?.id ?? null,
     role: store?.role,
     currency: store?.currency || "INR",
-  }), [store]);
+    onStoreUpdated,
+  }), [store, onStoreUpdated]);
 
   if (loading) {
     return <main className="ss-auth"><p role="status">Connecting to SmartStock…</p></main>;

@@ -21,32 +21,40 @@ store-scoped procurement recommendations. Invoice, receipt and purchase-order
 writes are transactional and use idempotency keys; invoice and receipt stock
 changes are recorded in the stock ledger.
 
-Procurement recommendations currently use a transparent trailing-30-day sales
-baseline and recorded stock levels. They are rule-based, not machine-learning
-forecasts. No external market-price feed is configured, so market prices and
-price trends are unavailable.
+Procurement recommendations use a transparent trailing-30-day sales baseline
+and recorded stock levels. The separate demand-predictions screen calls the
+Python forecasting service through the authenticated Java API. Its eligible
+methods are compared using chronological backtests; a random-forest model is
+only eligible when enough history exists. Forecasts are limited to recorded
+sales and explicitly report data gaps, validation error and confidence. They
+are estimates, not guarantees. Market intelligence compares current quotes
+recorded by the store; it is not external competitor-price data.
 
 ## Running locally
 
 1. Install MySQL 8.0.16 or later and apply `database/001_init_schema.sql`
    through `database/005_operating_expenses.sql` in numeric order.
-2. Install Java 25 and Maven, then set `DB_USERNAME` and `DB_PASSWORD`.
-   `DB_URL` is optional; the default is
-   `jdbc:mysql://localhost:3306/smartstock` with UTC session time.
-3. Start the API from `backend/` with `mvn spring-boot:run`.
+2. Install Python 3.11+, create a virtual environment in `ai-service/`, and
+   install `requirements.txt`. Copy `.env.example` to `.env` and set a long,
+   random `API_KEY`. Start the service with
+   `uvicorn app.main:app --host 127.0.0.1 --port 8000`.
+3. Install Java 25 and Maven. Set `DB_USERNAME`, `DB_PASSWORD`,
+   `AI_SERVICE_URL=http://localhost:8000`, and `AI_SERVICE_API_KEY` to the same
+   secret configured for the AI service. `DB_URL` is optional; the default is
+   `jdbc:mysql://localhost:3306/smartstock` with UTC session time. Start the API
+   from `backend/` with `mvn spring-boot:run`.
 4. In another terminal, run `npm ci` and `npm run dev` from `frontend/`.
    The Vite development server proxies API requests to `http://localhost:8080`.
 
-The Java sources compile against the dependencies in the existing backend
-package, and the frontend production build succeeds. A live MySQL integration
-run has not been performed in this environment, so configure the database and
-verify login, billing, and receiving flows before using real store data.
+The frontend includes stock alerts, supplier management and price history,
+supplier-quote comparisons, an owner-only finance summary, store profile and
+tax settings, and demand predictions. Settings are owner-only; staff
+invitation and role-management workflows are not implemented. Market quotes
+are store-recorded supplier data only; no external market-price provider is
+configured.
 
-The frontend now includes stock alerts backed by dashboard data, supplier
-creation/deactivation backed by the supplier API, and an owner-only finance
-summary with a selectable date range. The AI predictions screen links to the
-rule-based procurement recommendations and explicitly does not claim to use
-machine learning. Market intelligence is informational because no external
-price provider is configured; settings currently shows store context only.
-Supplier price-history UI, store/staff configuration, and editable tax settings
-are not implemented.
+The AI service test suite and frontend production build/lint can be run
+independently. A live MySQL integration run has not been performed in this
+environment: MySQL and Docker are unavailable, so configure the database and
+verify login, billing, receiving, settings and forecast workflows before using
+real store data.
