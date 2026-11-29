@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ApiError, fetchDetail, type Detail, type Rec } from './aiApi';
+import { ApiError } from '../../api/stockApi';
+import { fetchDetail, type Detail, type Rec } from './aiApi';
 import {
   ErrorBox, Kind, KindLegend, Loading, PRIORITY_TEXT, SeriesChart, TREND_TEXT,
   buyLabel, fmtDate, money, n2, type K,

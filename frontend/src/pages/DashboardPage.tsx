@@ -79,7 +79,6 @@ function Loading() {
 
 function Content({ d, days, currency }: { d: Dashboard; days: number; currency: string }) {
   const money0 = (n: number | null) => money(n, currency, 0);
-  const money2 = (n: number | null) => money(n, currency, 2);
 
   if (d.totalProducts === 0) {
     return (
@@ -189,7 +188,7 @@ function Products({ rows, empty, loss, currency }: { rows: ProductRow[]; empty: 
   );
 }
 
-interface Bar { label: string; value: number; fmt?: (n: number | null) => string }
+interface Bar { label: string; value: number; fmt: (n: number | null) => string }
 
 function Bars({ items, diverging, empty }: { items: Bar[]; diverging?: boolean; empty: string }) {
   if (!items.length) return <p className="ssd-muted">{empty}</p>;
@@ -208,7 +207,7 @@ function Bars({ items, diverging, empty }: { items: Bar[]; diverging?: boolean; 
             <span className={`ssd-track${diverging ? ' is-div' : ''}`} aria-hidden="true">
               <span className={`ssd-bar${neg ? ' is-neg' : ''}`} style={style} />
             </span>
-            <span className={`ssd-num ${neg ? 'is-neg' : ''}`}>{(b.fmt ?? money0)(b.value)}</span>
+            <span className={`ssd-num ${neg ? 'is-neg' : ''}`}>{b.fmt(b.value)}</span>
           </li>
         );
       })}

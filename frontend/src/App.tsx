@@ -1,4 +1,6 @@
+import { useEffect, useMemo, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
+import { initializeSession, signOut, type AuthSession } from "./api/authApi";
 import { StoreContext, type StoreContextValue } from "./api/stockApi";
 import AppLayout from "./layouts/AppLayout";
 import InventoryPage from "./pages/InventoryPage";
@@ -7,6 +9,7 @@ import BillingPage from "./pages/BillingPage";
 import PurchasesPage from "./pages/PurchasesPage";
 import DashboardPage from "./pages/DashboardPage";
 import ProcurementPage from "./pages/procurement/ProcurementPage";
+import LoginPage from "./pages/LoginPage";
 
 const placeholderPages = [
   { path: "alerts", title: "Alerts" },
@@ -16,19 +19,6 @@ const placeholderPages = [
   { path: "market-intelligence", title: "Market Intelligence" },
   { path: "settings", title: "Settings" },
 ] as const;
-
-function storeContextFromEnvironment(): StoreContextValue {
-  const rawId = Number(import.meta.env.VITE_STORE_ID);
-  const role = import.meta.env.VITE_STORE_ROLE;
-  const roles = ["OWNER", "MANAGER", "CASHIER"] as const;
-  return {
-    storeId: Number.isSafeInteger(rawId) && rawId > 0 ? rawId : null,
-    role: roles.find((candidate) => candidate === role),
-    currency: import.meta.env.VITE_CURRENCY || "INR",
-  };
-}
-
-const storeContext = storeContextFromEnvironment();
 
 function PlaceholderPage({ title }: { title: string }) {
   return (
@@ -49,10 +39,55 @@ function NotFoundPage() {
 }
 
 export default function App() {
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [selectedStoreId, setSelectedStoreId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [connectionError, setConnectionError] = useState("");
+
+  useEffect(() => {
+    initializeSession()
+      .then((current) => {
+        setSession(current);
+        setSelectedStoreId(current?.stores[0]?.id ?? null);
+      })
+      .catch(() => setConnectionError("Could not reach the backend. Start the Spring Boot server and check MySQL configuration."))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const store = session?.stores.find((candidate) => candidate.id === selectedStoreId) ?? null;
+  const storeContext = useMemo<StoreContextValue>(() => ({
+    storeId: store?.id ?? null,
+    role: store?.role,
+    currency: store?.currency || "INR",
+  }), [store]);
+
+  if (loading) {
+    return <main className="ss-auth"><p role="status">Connecting to SmartStock…</p></main>;
+  }
+  if (!session) {
+    return (
+      <>
+        {connectionError && <p className="ss-auth__connection" role="alert">{connectionError}</p>}
+        <LoginPage onAuthenticated={(authenticated) => {
+          setSession(authenticated);
+          setSelectedStoreId(authenticated.stores[0]?.id ?? null);
+          setConnectionError("");
+        }} />
+      </>
+    );
+  }
+  if (!store && session.stores.length === 0) {
+    return <main className="ss-auth"><p role="alert">This account has no active store. Contact your store owner.</p></main>;
+  }
+
   return (
     <StoreContext.Provider value={storeContext}>
       <Routes>
-        <Route element={<AppLayout user={null} />}>
+        <Route element={<AppLayout
+          user={store ? { name: session.fullName, email: session.email, role: store.role } : null}
+          storeName={store?.name}
+          onSignOut={() => { void signOut().finally(() => { setSession(null); setSelectedStoreId(null); }); }}
+        />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="products" element={<ProductsPage />} />

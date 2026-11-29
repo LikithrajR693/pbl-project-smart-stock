@@ -1,0 +1,126 @@
+.ss-auth {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #f3f6f4;
+}
+
+.ss-auth__card {
+  width: min(100%, 440px);
+  padding: 36px;
+  border: 1px solid #e1e8e3;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 18px 55px rgb(23 51 35 / 10%);
+}
+
+.ss-auth__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #172f25;
+  font-weight: 750;
+}
+
+.ss-auth__brand span {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 10px;
+  color: white;
+  background: #23845b;
+}
+
+.ss-auth__card h1 {
+  margin: 28px 0 6px;
+  color: #1d3027;
+  font-size: 1.65rem;
+}
+
+.ss-auth__card > p {
+  margin: 0 0 24px;
+  color: #65756b;
+}
+
+.ss-auth__card form,
+.ss-auth__card label {
+  display: grid;
+  gap: 8px;
+}
+
+.ss-auth__card form {
+  gap: 16px;
+}
+
+.ss-auth__card label {
+  color: #31443a;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.ss-auth__card input {
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #d5dfd8;
+  border-radius: 9px;
+  color: #203229;
+  background: #fff;
+  font: inherit;
+}
+
+.ss-auth__card input:focus {
+  outline: 3px solid rgb(35 132 91 / 18%);
+  border-color: #23845b;
+}
+
+.ss-auth__card small {
+  color: #68786e;
+  font-weight: 400;
+}
+
+.ss-auth__row {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 12px;
+}
+
+.ss-auth__card form > button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 9px;
+  color: #fff;
+  background: #23845b;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ss-auth__card button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.ss-auth__switch {
+  width: 100%;
+  margin-top: 18px;
+  border: 0;
+  color: #176f4a;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ss-auth__error {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #922b27;
+  background: #fff1f0;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .ss-auth__card { padding: 26px 20px; }
+  .ss-auth__row { grid-template-columns: 1fr; }
+}

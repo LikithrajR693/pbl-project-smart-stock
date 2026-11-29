@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useStoreContext } from '../../api/stockApi';
-import { ApiError, fetchRecommendations, type Priority, type Rec } from './aiApi';
+import { ApiError } from '../../api/stockApi';
+import { fetchRecommendations, type Priority, type Rec } from './aiApi';
 import ForecastPage from './ForecastPage';
 import { ErrorBox, Kind, KindLegend, Loading, PRIORITY_TEXT, TREND_TEXT, V, buyLabel, fmtDate, money, n2, type K } from './shared';
 
