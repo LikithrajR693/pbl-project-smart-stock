@@ -1,6 +1,7 @@
-// Procurement / AI API client.
+// Procurement recommendation API client.
 //
-// ASSUMED CONTRACT: the store-scoped recommendation endpoints are not implemented yet.
+// The backend returns a rule-based estimate from recorded sales and stock. It does not provide
+// external market prices or claim to use a machine-learning forecasting service.
 //   GET /api/stores/{storeId}/procurement/recommendations            -> array, or { items | recommendations: [...] }
 //   GET /api/stores/{storeId}/procurement/recommendations/{productId} -> one item plus the series below
 // Each lookup lists the field names it accepts; add your real name to that one pick(...) call.

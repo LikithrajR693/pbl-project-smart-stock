@@ -46,7 +46,7 @@ function List({ storeId, currency, onOpen }: { storeId: number; currency: string
     <section className="ai" aria-labelledby="procurement-heading">
       <header className="ai-head">
         <h1 id="procurement-heading">Procurement</h1>
-        <p className="ai-sub">What to buy, how much, and when, ranked by priority.</p>
+        <p className="ai-sub">Rule-based reorder estimates from recent confirmed sales and recorded stock.</p>
       </header>
       <KindLegend />
 
@@ -55,7 +55,7 @@ function List({ storeId, currency, onOpen }: { storeId: number; currency: string
       {state.status === 'ready' && state.items.length === 0 && (
         <div className="ai-empty">
           <h2>No purchase recommendations</h2>
-          <p>Recommendations appear once products have enough sales history. Record sales and check back.</p>
+          <p>No active products currently need reordering. Recommendations use recent sales and minimum-stock levels.</p>
         </div>
       )}
       {state.status === 'ready' && state.items.length > 0 && (

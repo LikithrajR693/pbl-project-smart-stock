@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 
@@ -102,7 +101,7 @@ public class SupplierService {
         }
         long id = suppliers.insertPrice(
                 storeId, supplierId, request.productId(), request.unitPrice().setScale(2),
-                request.effectiveDate() == null ? LocalDate.now(ZoneOffset.UTC) : request.effectiveDate(),
+                request.effectiveDate() == null ? suppliers.storeToday(storeId) : request.effectiveDate(),
                 request.note() == null || request.note().isBlank() ? null : request.note().trim(),
                 userId);
         PriceRow row = suppliers.findPrice(storeId, id)

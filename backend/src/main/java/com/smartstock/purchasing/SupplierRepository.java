@@ -3,13 +3,17 @@ package com.smartstock.purchasing;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Repository;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -195,6 +199,20 @@ public class SupplierRepository {
                 .param("storeId", storeId)
                 .query(SupplierRepository::mapPrice)
                 .optional();
+    }
+
+    public LocalDate storeToday(long storeId) {
+        return jdbc.sql("SELECT timezone FROM stores WHERE id = :storeId")
+                .param("storeId", storeId)
+                .query((rs, n) -> {
+                    try {
+                        return LocalDate.now(ZoneId.of(rs.getString("timezone")));
+                    } catch (DateTimeException e) {
+                        throw new IllegalStateException("Store has an invalid time zone configuration", e);
+                    }
+                })
+                .optional()
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Store not found"));
     }
 
     /** The price currently in force for each product this supplier has quoted (future-dated prices are ignored). */

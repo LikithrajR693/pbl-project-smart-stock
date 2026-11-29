@@ -1,5 +1,11 @@
 # SmartStock 2.0 Handoff
 
+> **Current status update (2026-11-29):** The old prompt-by-prompt notes below
+> are historical and include gaps that have since been filled. For the current
+> backend status, routes, local setup and verification limits, see `README.md`.
+> Backend Java source compilation and the frontend production build now pass;
+> live MySQL integration has not yet been verified.
+
 ## Completed
 - Prompt 3 (batch 1): root structure, .gitignore, README, backend skeleton (Spring Boot 4.1.2, Maven; Java target later updated to 25).
 - Prompt 5: database/001_init_schema.sql (users, stores, store_users, product_categories, suppliers, products).

@@ -208,7 +208,7 @@ function toOrder(r: R): PurchaseOrder {
 
 // ------------------------------------------------------------ product search
 function productsQuery(q: string): string {
-  const p = new URLSearchParams({ status: "active", sort: "name", dir: "asc", page: "0", size: "20" });
+  const p = new URLSearchParams({ active: "true", sort: "name", ascending: "true", page: "0", size: "20" });
   if (q.trim()) p.set("q", q.trim());
   return p.toString();
 }

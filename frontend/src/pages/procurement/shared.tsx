@@ -19,7 +19,7 @@ export const KindLegend = () => (
   <p className="ai-legend" aria-label="Key">
     <Kind k="obs" /> recorded sales, stock and market prices
     <Kind k="calc" /> worked out from recorded data
-    <Kind k="fc" /> estimated by the forecasting model
+    <Kind k="fc" /> simple trailing-sales estimate (not a machine-learning forecast)
   </p>
 );
 
