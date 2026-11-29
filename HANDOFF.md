@@ -6,6 +6,31 @@
 > Backend Java source compilation and the frontend production build now pass;
 > live MySQL integration has not yet been verified.
 
+## Integration pass (2026-11-29)
+Work that existed only in prompt snapshot folders (`c17`-`c21`) or loose at the repo root was merged into the live tree:
+- `ai-service`: CAPI engine (`procurement/capi.py`, `schemas/procurement.py`), explanations and alerts
+  (`procurement/`), price trends (`pricing/`, `schemas/price_trends.py`), seasonality (`analytics/`,
+  `schemas/seasonal.py`). New routers are registered in `app/api/router.py`, all behind the API key.
+  `tests/test_capi.py` (28) and `tests/test_merged_modules.py` (new) pass: 53 passing in the environment that lacks FastAPI.
+- `database/`: `006_market_prices.sql` and `007_notifications.sql` moved in from the repo root (007 is the renumbered,
+  hardened version of the c21 `006_notifications.sql`; do not apply both).
+- `backend/.../market/`: market-price package moved in. `MarketPriceController` was rewritten to the live
+  `StoreAccessService.require(...)` pattern (the snapshot used a `hasAnyRole`/`currentUserId` contract that does not exist)
+  and multipart limits were added to `application.properties`. `CsvPriceParser` was compiled and smoke-tested with plain
+  javac; the Spring classes were NOT compiled (no Maven dependencies offline).
+- `market-data-sources.md` moved to `documentation/`.
+
+### Still to do
+- Java-to-AI wiring: the backend does not yet call `/procurement/recommendations`, `/alerts`, `/pricing/trends` or
+  `/analytics/seasonality`; `ProcurementService` still uses the trailing-30-day baseline.
+- Notifications: table exists (007) but there is no repository/controller/service and no UI.
+- Market-prices and seasonal-event configuration UI.
+- Staff invitation and role management.
+- Live verification: MySQL migrations 001-007, `mvn verify`, `npm ci && npm run build && npm run lint`, the AI
+  endpoint tests that need FastAPI (`test_forecasting_endpoint.py`, `test_prompt27_*`, `test_health.py`), and one
+  end-to-end flow.
+- data.gov.in live import is off until a real API key is registered (see `documentation/market-data-sources.md` section 4).
+
 ## Completed
 - Prompt 3 (batch 1): root structure, .gitignore, README, backend skeleton (Spring Boot 4.1.2, Maven; Java target later updated to 25).
 - Prompt 5: database/001_init_schema.sql (users, stores, store_users, product_categories, suppliers, products).

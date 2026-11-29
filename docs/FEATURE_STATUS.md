@@ -5,10 +5,10 @@
 | Area | Present in code | Verified by you |
 |---|---|---|
 | Frontend (React) | yes: frontend | |
-| Spring Boot backend | yes: backend (0 endpoints) | |
-| FastAPI AI service | yes: ai-service (4 endpoints) | |
+| Spring Boot backend | yes: backend (49 endpoints) | |
+| FastAPI AI service | yes: ai-service (9 endpoints) | |
 | MySQL schema | 19 tables in 7 SQL file(s) | |
-| Automated tests | 4 test file(s) | |
+| Automated tests | 9 test file(s) | |
 | Research harness (Prompt 28) | yes: ai-service/app/research | |
 
 ## Deployment
@@ -17,8 +17,7 @@
 
 ## Unfinished-work markers (TODO / FIXME / NotImplemented / 'not implemented')
 
-- 1 x frontend/src/pages/procurement/aiApi.ts
-- 1 x ai-service/app/forecasting/router.py
+None found.
 
 ## Manual verification checklist
 

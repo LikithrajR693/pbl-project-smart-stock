@@ -4,6 +4,8 @@ Names come from `.env*` files, `${...}` placeholders in Spring config, `os.geten
 
 | Variable | Default (if visible) | Found in |
 |---|---|---|
+| `AI_SERVICE_API_KEY` | - | backend/src/main/resources/application.properties |
+| `AI_SERVICE_URL` | - | backend/src/main/resources/application.properties |
 | `API_KEY` | - | ai-service/.env.example |
 | `APP_ENV` | `development` | ai-service/.env.example |
 | `APP_NAME` | `ai-service` | ai-service/.env.example |
@@ -15,6 +17,6 @@ Names come from `.env*` files, `${...}` placeholders in Spring config, `os.geten
 | `SERVER_PORT` | `8080` | backend/src/main/resources/application.properties |
 | `SESSION_COOKIE_SECURE` | `false` | backend/src/main/resources/application.properties |
 | `VITE_API_BASE_URL` | - | frontend/.env.example |
-| `VITE_CURRENCY` | `INR` | frontend/.env.example, frontend/src/App.tsx |
-| `VITE_STORE_ID` | - | frontend/.env.example, frontend/src/App.tsx |
-| `VITE_STORE_ROLE` | `OWNER` | frontend/.env.example, frontend/src/App.tsx |
+| `VITE_CURRENCY` | `INR` | frontend/.env.example |
+| `VITE_STORE_ID` | - | frontend/.env.example |
+| `VITE_STORE_ROLE` | `OWNER` | frontend/.env.example |

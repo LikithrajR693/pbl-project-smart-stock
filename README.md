@@ -33,7 +33,8 @@ recorded by the store; it is not external competitor-price data.
 ## Running locally
 
 1. Install MySQL 8.0.16 or later and apply `database/001_init_schema.sql`
-   through `database/005_operating_expenses.sql` in numeric order.
+   through `database/007_notifications.sql` in numeric order (006 adds market prices,
+   007 adds notifications).
 2. Install Python 3.11+, create a virtual environment in `ai-service/`, and
    install `requirements.txt`. Copy `.env.example` to `.env` and set a long,
    random `API_KEY`. Start the service with
@@ -45,6 +46,26 @@ recorded by the store; it is not external competitor-price data.
    from `backend/` with `mvn spring-boot:run`.
 4. In another terminal, run `npm ci` and `npm run dev` from `frontend/`.
    The Vite development server proxies API requests to `http://localhost:8080`.
+
+### AI service endpoints
+
+All are authenticated with the shared API key and stateless (the Java API sends the
+data; nothing is stored in the AI service):
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /api/v1/forecasting/predict` | Backtested demand forecast |
+| `POST /api/v1/procurement/recommendations` | CAPI purchase recommendations (advisory; never places orders) |
+| `POST /api/v1/procurement/explanations` | Plain-language explanation of each recommendation |
+| `POST /api/v1/procurement/alerts` | Stock, price and seasonal alerts, with de-duplication against active alerts |
+| `POST /api/v1/pricing/trends` | Market-price trend analysis for one commodity |
+| `POST /api/v1/analytics/seasonality` | Festival/season demand uplift learned from the store's own sales |
+| `POST /v1/procurement/stockout` | Stockout-date estimates |
+
+The Java API exposes market prices at `/api/stores/{storeId}/market-prices`
+(CSV import and manual entry for owners/managers, search for every role). The Java
+API does not yet call the recommendation, alert, trend or seasonality endpoints,
+and there is no notifications controller or UI yet; see `HANDOFF.md`.
 
 The frontend includes stock alerts, supplier management and price history,
 supplier-quote comparisons, an owner-only finance summary, store profile and

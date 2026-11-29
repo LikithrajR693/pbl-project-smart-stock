@@ -328,4 +328,4 @@ erDiagram
   users ||--o{ notifications : "acknowledged_by"
 ```
 
-Tables: 19; foreign keys: 50. SQL files read: database/001_init_schema.sql, database/002_inventory_transactions.sql, database/003_billing_config.sql, database/004_suppliers_purchasing.sql, database/005_operating_expenses.sql, 006_market_prices.sql, 007_notifications.sql
+Tables: 19; foreign keys: 50. SQL files read: database/001_init_schema.sql, database/002_inventory_transactions.sql, database/003_billing_config.sql, database/004_suppliers_purchasing.sql, database/005_operating_expenses.sql, database/006_market_prices.sql, database/007_notifications.sql

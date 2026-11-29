@@ -21,8 +21,8 @@ mysql -u <user> -p <db_name> < database/002_inventory_transactions.sql
 mysql -u <user> -p <db_name> < database/003_billing_config.sql
 mysql -u <user> -p <db_name> < database/004_suppliers_purchasing.sql
 mysql -u <user> -p <db_name> < database/005_operating_expenses.sql
-mysql -u <user> -p <db_name> < 006_market_prices.sql
-mysql -u <user> -p <db_name> < 007_notifications.sql
+mysql -u <user> -p <db_name> < database/006_market_prices.sql
+mysql -u <user> -p <db_name> < database/007_notifications.sql
 ```
 Apply in the migration-number order shown; review schema dependencies before running against an existing database.
 
