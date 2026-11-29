@@ -195,3 +195,21 @@
   `POST /v1/procurement/stockout`. A backend integration controller is still needed to supply UI recommendations
   and detail series.
 - Frontend build and lint have not been run in this environment because Node.js/npm are unavailable.
+
+## Prompt 27 - regression and integration checks
+- Fixed forecasting series conversion to accept the AI schema's `SalesPoint.day` while preserving legacy objects
+  that expose `.date`; malformed points now raise a clear `ModelError`.
+- Applied the existing configured API-key dependency consistently to the direct sales-history and stockout
+  endpoints. Health checks remain public and an empty key retains the documented development-only behavior.
+- Added pytest regressions for the date-field contract and both authenticated endpoint behaviors.
+- Preserved the original prompt artifacts in `c27/`; see `c27/VALIDATION.md` for current test evidence and limits.
+- The Java harness uses in-memory test doubles and does not verify SQL, Spring controllers, persistence, or a full
+  HTTP end-to-end deployment.
+
+## Prompt 28 - procurement policy research
+- Integrated the simulator, synthetic/CSV dataset loaders, and experiment CLI as `ai-service/app/research/`.
+- Synthetic data is explicitly labeled as assumptions; CSV input is marked REAL but retains assumptions for
+  operating costs, supplier lead times, and other fields absent from the source.
+- Policy C is not implemented in the simulator and is reported as NOT RUN unless the existing CAPI is supplied
+  through the documented callable contract.
+- Run instructions and output limitations are documented in `ai-service/README.md`; no real sales data is included.

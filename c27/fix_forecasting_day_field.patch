@@ -1,0 +1,23 @@
+--- a/ai-service/app/forecasting/methods.py
++++ b/ai-service/app/forecasting/methods.py
+@@ -39,12 +39,20 @@
+     filled days is returned so the caller can warn about it.
+     """
+-    ordered = sorted(points, key=lambda p: p.date)
+-    start, end = ordered[0].date, ordered[-1].date
++    def point_day(point) -> date:
++        day = getattr(point, "day", None)
++        if day is None:
++            day = getattr(point, "date", None)
++        if not isinstance(day, date):
++            raise ModelError("sales point must expose a date-valued 'day' or 'date' field")
++        return day
++
++    ordered = sorted(points, key=point_day)
++    start, end = point_day(ordered[0]), point_day(ordered[-1])
+     n = (end - start).days + 1
+     y = np.zeros(n)
+     for p in ordered:
+-        y[(p.date - start).days] = p.quantity
++        y[(point_day(p) - start).days] = p.quantity
+     return start, y, n - len(ordered)

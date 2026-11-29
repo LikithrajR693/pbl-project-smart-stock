@@ -2,12 +2,13 @@ import logging
 from dataclasses import asdict
 from datetime import date, timedelta
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from app.api.health import router as health_router
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
+from app.core.security import require_api_key
 from app.procurement.stockout import (
     PRIORITY_RANK,
     IncomingPurchase,
@@ -47,7 +48,11 @@ def create_app() -> FastAPI:
 app = create_app()
 
 
-@app.post("/v1/validate/sales-history", response_model=ValidationProbeResponse)
+@app.post(
+    "/v1/validate/sales-history",
+    response_model=ValidationProbeResponse,
+    dependencies=[Depends(require_api_key)],
+)
 def validate_sales_history(body: SalesHistory) -> ValidationProbeResponse:
     points = body.points
     return ValidationProbeResponse(
@@ -60,7 +65,11 @@ def validate_sales_history(body: SalesHistory) -> ValidationProbeResponse:
     )
 
 
-@app.post("/v1/procurement/stockout", response_model=StockoutResponse)
+@app.post(
+    "/v1/procurement/stockout",
+    response_model=StockoutResponse,
+    dependencies=[Depends(require_api_key)],
+)
 def estimate_stockout(body: StockoutRequest) -> StockoutResponse:
     as_of = body.as_of or date.today()
     config = StockoutConfig(**body.config.model_dump())
